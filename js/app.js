@@ -28,13 +28,14 @@
     const lv = G.level(), s = G.streakView(), nx = G.nextStep(), c = C.srs.counts();
     let today = '';
     if (nx.type === 'lesson') {
-      const done = G.newDoneToday();
+      const done = G.newDoneToday(), hechas = G.newCountToday(), lim = G.newLimit();
+      const ritmo = lim === Infinity ? (hechas ? 'Hoy llevas ' + hechas : 'Sin límite diario') : lim === 1 ? 'Lección del día' : 'Lección ' + (hechas + 1) + ' de ' + lim + ' de hoy';
       const acc = G.lessonAccess(nx.lesson);
       if (done) {
         const l = K.lessons[C.state.newByDate[C.today()]];
-        today = `<div class="card today"><div class="kicker">Lección del día</div><h2>Hecha: ${esc(l ? l.t : '')}</h2><p class="muted">Mañana se abre: <b>${esc(nx.lesson.t)}</b> (módulo ${nx.module.num}). Hoy aprovecha para repasar o practicar el examen de armas.</p><div class="row"><a class="btn primary" href="#/repaso">Repasar</a><a class="btn" href="#/mapa">Ver el mapa</a></div></div>`;
+        today = `<div class="card today"><div class="kicker">${hechas === 1 ? 'Lección del día' : 'Lecciones de hoy: ' + hechas}</div><h2>${hechas === 1 ? 'Hecha: ' + esc(l ? l.t : '') : 'Hechas. Buen trabajo.'}</h2><p class="muted">Mañana se abre: <b>${esc(nx.lesson.t)}</b> (módulo ${nx.module.num}). Hoy aprovecha para repasar o practicar el examen de armas.</p><div class="row"><a class="btn primary" href="#/repaso">Repasar</a><a class="btn" href="#/mapa">Ver el mapa</a></div></div>`;
       } else {
-        today = `<div class="card today"><div class="kicker">Lección del día · módulo ${nx.module.num} · ${esc(nx.module.short)}</div><h2>${esc(nx.lesson.t)}</h2><p class="muted">${esc(nx.lesson.obj)}</p><p class="tiny">≈ ${nx.lesson.min || 12} minutos · lección ${nx.lesson.index + 1} de ${nx.module.lessons.length}</p>` +
+        today = `<div class="card today"><div class="kicker">${ritmo} · módulo ${nx.module.num} · ${esc(nx.module.short)}</div><h2>${esc(nx.lesson.t)}</h2><p class="muted">${esc(nx.lesson.obj)}</p><p class="tiny">≈ ${nx.lesson.min || 12} minutos · lección ${nx.lesson.index + 1} de ${nx.module.lessons.length}</p>` +
           (acc.ok ? `<a class="btn primary block" href="#/leccion/${nx.lesson.id}">Empezar</a>` : `<p class="err">${esc(acc.why)}</p><a class="btn block" href="#/repaso">Ir al repaso</a>`) + `</div>`;
       }
     } else if (nx.type === 'exam') {
@@ -74,7 +75,7 @@
       return `<div class="card module ${cls}"><div class="module-head"><div class="module-num">${m.num}</div><div style="flex:1"><h2 style="margin:0">${esc(m.title)}</h2><div class="row small" style="margin-top:4px">${m.status === 'full' ? `<span class="pill">${pr.done}/${pr.total} lecciones</span>` : '<span class="pill ocre">Temario · contenido por generar</span>'}${!unlocked && m.status === 'full' ? '<span class="pill gris">Bloqueado</span>' : ''}${ex && ex.passed ? `<span class="pill ocre">Insignia: ${esc(m.badge.name)}</span>` : ''}</div></div></div>
         <p class="small muted" style="margin-top:10px">${esc(m.intro || '')}</p>${nodes}${syl}</div>`;
     }).join('');
-    view(testBanner() + `<h1>Mapa de progreso</h1><p class="muted">Programa de 12 módulos. Cada día se abre una lección nueva; las ya hechas puedes repetirlas cuando quieras. Al terminar cada módulo, aprueba su examen (70 %) para abrir el siguiente.</p>` + html);
+    view(testBanner() + `<h1>Mapa de progreso</h1><p class="muted">Programa de 12 módulos. ${G.newLimit() === Infinity ? 'Sin límite de lecciones nuevas al día' : G.newLimit() === 1 ? 'Cada día se abre una lección nueva' : 'Cada día se abren hasta ' + G.newLimit() + ' lecciones nuevas'}; las ya hechas puedes repetirlas cuando quieras. Al terminar cada módulo, aprueba su examen (70 %) para abrir el siguiente.</p>` + html);
   }
 
   // ---------- LECCIÓN / EXAMEN ----------
@@ -198,18 +199,33 @@
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
 
+  // Tarjeta «Instalar como app»: solo en la versión web y si aún no está instalada
+  function instalar() {
+    const box = document.getElementById('instalar');
+    if (!box || !C.pwa || !C.pwa.web || C.pwa.standalone()) return;
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    box.innerHTML = `<div class="card"><h2>Instalar como app</h2><p class="small muted">Se abre a pantalla completa, sin la barra del navegador, y funciona sin conexión.</p>` +
+      (C.pwa.canPrompt() ? '<button class="btn primary" id="inst">Instalar CAZA GBZ</button>' : `<p class="small">${ios ? 'En Safari: <b>Compartir → Añadir a pantalla de inicio</b>.' : 'En Chrome: menú <b>⋮ → Añadir a pantalla de inicio → Instalar</b>.'}</p>`) + '</div>';
+    const b = document.getElementById('inst');
+    if (b) b.onclick = async () => { if (await C.pwa.install()) { C.ui.toast('App instalada: ábrela desde su icono'); box.innerHTML = ''; } else instalar(); };
+  }
+  document.addEventListener('caza-instalable', instalar);
+
   let verTaps = 0;
   function vAjustes() {
     tabs('mas');
     const S = C.state;
     const realToday = U.ymd(new Date());
     view(`<h1>Ajustes</h1>
-      <div class="card"><div class="setrow"><div><b>Corazones</b><div class="small muted">5 al día; un fallo en una lección nueva resta uno. Desactívalos si prefieres estudiar sin límite.</div></div><label class="switch"><input type="checkbox" id="hearts" ${S.settings.hearts ? 'checked' : ''}><span></span></label></div></div>
+      <div class="card"><div class="setrow"><div><label for="npd"><b>Lecciones nuevas al día</b></label><div class="small muted">Tu ritmo. La racha cuenta por días, y para pasar de módulo sigue haciendo falta aprobar el examen.</div></div><select id="npd">${[[1, '1'], [2, '2'], [3, '3'], [0, 'Sin límite']].map(([v, t]) => `<option value="${v}" ${(G.newLimit() === Infinity ? 0 : G.newLimit()) === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div><div class="setrow"><div><b>Corazones</b><div class="small muted">5 al día; un fallo en una lección nueva resta uno. Desactívalos si prefieres estudiar sin límite.</div></div><label class="switch"><input type="checkbox" id="hearts" ${S.settings.hearts ? 'checked' : ''}><span></span></label></div></div>
+      <div id="instalar"></div>
       <div class="card"><h2>Copia de seguridad</h2><p class="small muted">El progreso se guarda en este navegador. Exporta una copia de vez en cuando (o para pasarla a otro equipo) e impórtala cuando la necesites.</p>
         <div class="row"><button class="btn primary" id="exp">Exportar progreso (.json)</button><label class="btn" for="imp">Importar copia</label><input type="file" id="imp" accept=".json,application/json" class="sr"></div><div class="err" id="imperr"></div></div>
       <div class="card"><h2>Empezar de cero</h2><p class="small muted">Borra todo el progreso de este navegador. Exporta antes una copia si quieres conservarla.</p><button class="btn danger" id="reset">Borrar todo el progreso</button></div>
       <p class="tiny ver" id="ver">CAZA GBZ · versión ${C.VERSION}</p>
       <div id="test"></div>`);
+    instalar();
+    document.getElementById('npd').onchange = e => { S.settings.newPerDay = +e.target.value; C.save(); C.ui.toast(S.settings.newPerDay ? 'Lecciones nuevas al día: ' + S.settings.newPerDay : 'Sin límite de lecciones nuevas'); };
     document.getElementById('hearts').onchange = e => { S.settings.hearts = e.target.checked; C.save(); hud(); C.ui.toast(e.target.checked ? 'Corazones activados' : 'Corazones desactivados'); };
     document.getElementById('exp').onclick = () => { download('cazagbz-progreso-' + C.today() + '.json', C.exportJSON()); C.ui.toast('Copia exportada'); };
     document.getElementById('imp').onchange = e => {

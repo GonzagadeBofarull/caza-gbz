@@ -2,7 +2,7 @@
 window.CAZA = window.CAZA || {};
 (function (C) {
   'use strict';
-  C.VERSION = '1.0';
+  C.VERSION = '1.2';
   const KEY = 'cazagbz_v1';
   const pad = n => String(n).padStart(2, '0');
   const parts = s => { const [y, m, d] = s.split('-').map(Number); return [y, m - 1, d]; };
@@ -24,12 +24,12 @@ window.CAZA = window.CAZA || {};
   function defaults() {
     return {
       app: 'CAZA GBZ', schema: 1, created: U.ymd(new Date()),
-      settings: { hearts: true, dayOffset: 0, testUnlocked: false },
+      settings: { hearts: true, newPerDay: 3 /* 0 = sin límite */, dayOffset: 0, testUnlocked: false },
       xp: 0,
       streak: { count: 0, best: 0, last: null, shields: 0, used: 0 },
       hearts: { count: 5, date: null },
       lessons: {},      // id -> {first, last, best, total, attempts}
-      newByDate: {},    // fecha -> id de la lección nueva completada ese día
+      newByDate: {},    // fecha -> id de la última lección nueva completada ese día
       exams: {},        // moduleId -> {best, passed, date, attempts}
       armas: { attempts: [], best: 0 },
       srs: {},          // qid -> {ef, int, reps, due, lapses, last}

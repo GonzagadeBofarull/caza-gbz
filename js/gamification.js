@@ -88,7 +88,10 @@
     const ls = m.lessons || []; const done = ls.filter(l => G.lessonDone(l.id)).length;
     return { done, total: ls.length, pct: ls.length ? done / ls.length : 0, allDone: ls.length > 0 && done === ls.length && m.status === 'full' };
   };
-  G.newDoneToday = () => !!S().newByDate[C.today()];
+  // Lecciones nuevas por día: ajuste newPerDay (0 = sin límite). Se cuentan por la fecha en que se hicieron por primera vez.
+  G.newLimit = () => { const n = S().settings.newPerDay; return n === 0 ? Infinity : (n > 0 ? n : 3); };
+  G.newCountToday = () => { const t = C.today(); return Object.values(S().lessons).filter(r => r.first === t && !r.test).length; };
+  G.newDoneToday = () => G.newCountToday() >= G.newLimit();
   // Siguiente paso del camino: {type:'lesson'|'exam'|'pending'|'end', lesson, module}
   G.nextStep = function () {
     for (const m of C.content.modules) {
@@ -107,8 +110,8 @@
     if (G.lessonDone(l.id)) return { ok: true, review: true };
     if (!G.moduleUnlocked(m)) return { ok: false, why: 'Aprueba el examen del módulo anterior para abrir este.' };
     const nx = G.nextStep();
-    if (!nx.lesson || nx.lesson.id !== l.id) return { ok: false, why: 'Las lecciones se abren en orden, una nueva cada día.' };
-    if (G.newDoneToday()) return { ok: false, why: 'Hoy ya has completado tu lección nueva. Mañana se abre la siguiente; mientras, repasa.' };
+    if (!nx.lesson || nx.lesson.id !== l.id) return { ok: false, why: 'Las lecciones se abren en orden: completa antes la anterior.' };
+    if (G.newDoneToday()) return { ok: false, why: 'Hoy ya has completado tus lecciones nuevas (' + G.newLimit() + '). Mañana se abre la siguiente; mientras, repasa. Puedes cambiar el ritmo en Ajustes.' };
     if (G.hearts() <= 0) return { ok: false, why: 'Te has quedado sin corazones. Haz un repaso para recuperar uno o vuelve mañana.' };
     return { ok: true };
   };

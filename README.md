@@ -4,7 +4,7 @@ Aplicación de estudio tipo Duolingo sobre la caza en España (y fuera): legisla
 
 ## Cómo abrirla
 - **En el ordenador:** doble clic en **`index.html`**. Funciona sin servidor, sin instalar nada y sin internet.
-- **En el móvil:** publicada en GitHub Pages (ver abajo). Ábrela en el navegador y usa *Añadir a pantalla de inicio*.
+- **En el móvil:** publicada en GitHub Pages (ver abajo). Ábrela en Chrome y pulsa *Más → Ajustes → Instalar CAZA GBZ* (en iPhone, Safari → *Compartir → Añadir a pantalla de inicio*). Queda como una app, a pantalla completa y con uso sin conexión.
 
 Con conexión se cargan las fotos reales (Wikipedia / Wikimedia Commons) y los enlaces a vídeos. Sin conexión verás un esquema en su lugar.
 
@@ -12,11 +12,11 @@ Con conexión se cargan las fotos reales (Wikipedia / Wikimedia Commons) y los e
 - **12 módulos completos, 192 lecciones**: Legislación, Seguridad, Caza mayor, Armas, Caza menor, Modalidades (con rececho y arco), Lectura del monte, Historia y ética, Trofeos, Carne y cocina, Gestión del coto, y Equipo y perros. Cada lección tiene concepto, imágenes o esquemas, caso práctico, ejercicios, recuadro «Fuera de España», resumen y fuentes.
 - **Simulador del examen de armas D/E** de tipo Guardia Civil, con práctica por temas.
 - **Escenas 3D**: armada de montería y regla de los 30°, tiradero desde el puesto, trayectoria y rebote, y anatomía con la zona vital.
-- **Gamificación**: lección nueva cada día, racha con protector cada 7 días, XP y niveles, corazones (se pueden desactivar), examen de módulo (≥70 %) e insignias, repaso espaciado, estadísticas y Cuaderno de campo.
+- **Gamificación**: hasta 3 lecciones nuevas al día (se cambia en *Ajustes*: 1, 2, 3 o sin límite), racha con protector cada 7 días, XP y niveles, corazones (se pueden desactivar), examen de módulo (≥70 %) e insignias, repaso espaciado, estadísticas y Cuaderno de campo.
 
 ## Publicar en GitHub Pages
 1. En github.com, crea un repositorio **público** (por ejemplo `caza-gbz`).
-2. *Add file → Upload files*: arrastra **el contenido** de esta carpeta (`index.html`, `README.md` y las carpetas `css`, `js`, `content`), no la carpeta en sí. *Commit changes*.
+2. *Add file → Upload files*: arrastra **el contenido** de esta carpeta (`index.html`, `manifest.json`, `sw.js`, `README.md` y las carpetas `css`, `js`, `content`, `icons`), no la carpeta en sí. *Commit changes*.
 3. *Settings → Pages → Deploy from a branch*, rama `main`, carpeta `/ (root)`, *Save*.
 4. En 1–2 minutos estará en `https://TU-USUARIO.github.io/caza-gbz/`.
 
